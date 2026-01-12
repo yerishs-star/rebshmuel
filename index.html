@@ -1,0 +1,775 @@
+﻿define e = Character(None)
+
+define config.screen_width = 1920
+define config.screen_height = 1080
+
+# ================= КАРТИНКИ =================
+image bg_izya        = im.Scale("images/izya.jpg", 1920, 1080)
+image bg_forest      = im.Scale("images/les.jpg", 1920, 1080)
+image bg_lost        = im.Scale("images/zablud.jpg", 1920, 1080)
+
+image bg_losik       = im.Scale("images/losi1.jpg", 1920, 1080)
+image bg_finik       = im.Scale("images/losi2.jpg", 1920, 1080)
+image bg_run         = im.Scale("images/losi3.jpg", 1920, 1080)
+image bg_sit         = im.Scale("images/losi4.jpg", 1920, 1080)
+image bg_bistro      = im.Scale("images/bistro.jpg", 1920, 1080)
+
+image bg_finik1      = im.Scale("images/finik1.jpg", 1920, 1080)
+
+image bg_razvilka    = im.Scale("images/razvilka.jpg", 1920, 1080)
+image bg_vzyal       = im.Scale("images/vzayl.jpg", 1920, 1080)
+
+image bg_ozero       = im.Scale("images/ozero.jpg", 1920, 1080)
+image bg_ozero1      = im.Scale("images/ozero1.jpg", 1920, 1080)
+image bg_vozere      = im.Scale("images/vozere.jpg", 1920, 1080)
+
+image bg_sad         = im.Scale("images/sad.jpg", 1920, 1080)
+image bg_dereviya    = im.Scale("images/dereviya.jpg", 1920, 1080)
+
+image bg_olivki      = im.Scale("images/olivki.jpg", 1920, 1080)
+image bg_noznizi     = im.Scale("images/noznizi.jpg", 1920, 1080)
+image bg_beznozniz   = im.Scale("images/beznozniz.jpg", 1920, 1080)
+
+image bg_grusha      = im.Scale("images/grusha.jpg", 1920, 1080)
+image bg_snyalvetk   = im.Scale("images/snyalvetk.jpg", 1920, 1080)
+image bg_bezkors     = im.Scale("images/bezkors.jpg", 1920, 1080)
+
+image bg_vinograd    = im.Scale("images/vinograg.jpg", 1920, 1080)
+image bg_vinruk      = im.Scale("images/vinruk.jpg", 1920, 1080)
+image bg_vinnoz      = im.Scale("images/vinograd1.jpg", 1920, 1080)
+
+image bg_polyana      = im.Scale("images/dudikris3.jpg", 1920, 1080)
+image bg_dudikslom    = im.Scale("images/dudikslom3.png", 1920, 1080)
+image bg_dudikplach   = im.Scale("images/dudikplach3.png", 1920, 1080)
+image bg_dudikhvost   = im.Scale("images/dudikhvost3.jpg", 1920, 1080)
+image bg_bezgranata   = im.Scale("images/bezgranata.jpg", 1920, 1080)
+
+image bg_duikstriz    = im.Scale("images/duikstriz.jpg", 1920, 1080)
+image bg_kistdel      = im.Scale("images/kistdel.jpg", 1920, 1080)
+image bg_kistdal      = im.Scale("images/kistdal.jpg", 1920, 1080)
+image bg_doris        = im.Scale("images/doris.jpg", 1920, 1080)
+
+image bg_popugai_poet = im.Scale("images/popugaipoet.jpg", 1920, 1080)
+
+image bg_izya_home     = im.Scale("images/dompered.png", 1920, 1080)
+image bg_izya_inside   = im.Scale("images/domvnutri.jpg", 1920, 1080)
+image bg_izya_backyard = im.Scale("images/domszadi.jpg", 1920, 1080)
+image bg_hasiduchit    = im.Scale("images/hasiduchit.png", 1920, 1080)
+image bg_hlopaut       = im.Scale("images/hlopaut.jpg", 1920, 1080)
+
+image namotka1         = im.Scale("images/namotka1.jpg", 1920, 1080)
+image bg_srezinz       = im.Scale("images/srezinz.jpg", 1920, 1080)
+image bg_bezinzira     = im.Scale("images/bezinzira.jpg", 1920, 1080)
+
+image bg_final         = im.Scale("images/final.png", 1920, 1080)
+
+
+# ================= ПЕРЕМЕННЫЕ =================
+default backpack = []
+
+default izya_intro_done = False
+
+default ozero_looked = False
+
+default branch_taken = False
+default scissors_taken = False
+default olives_taken = False
+
+default polyana_met = False
+default polyana_kist_broken = False
+default polyana_think_done = False
+default polyana_granat_taken = False
+
+default penek_empty = False
+default parrot_show_ready = False
+default parrot_show_done = False
+
+default inzira_taken = False
+
+default final_done = False
+
+# ================= ФИНАЛ: ПРОВЕРКА (БЕЗ JUMP ВНЕ LABEL) =================
+init python:
+    def has_all_7(backpack):
+        needed = ["Финик","Инжир","Оливки","Виноград","Гранат","Ячмень","Пшеница"]
+        return all(x in backpack for x in needed)
+
+    def add_item(name):
+        if name not in store.backpack:
+            store.backpack.append(name)
+
+# ================= РЮКЗАК - УЛУЧШЕННАЯ ВЕРСИЯ =================
+screen backpack_button():
+    # Определяем позицию в зависимости от языка
+    $ is_rtl = (_preferences.language == "hebrew")
+    
+    textbutton _("Рюкзак"):
+        if is_rtl:
+            align (0.02, 0.02)  # Слева для RTL языков
+        else:
+            align (0.98, 0.02)  # Справа для LTR языков
+        action Show("backpack_screen")
+
+screen backpack_screen():
+    modal True
+    
+    # Определяем направление текста
+    $ is_rtl = (_preferences.language == "hebrew")
+    
+    frame:
+        align (0.5, 0.5)
+        padding (30, 30)
+        
+        if is_rtl:
+            # Для иврита - выравнивание справа
+            xalign 0.5
+            
+        vbox:
+            if is_rtl:
+                xalign 1.0  # Выравнивание содержимого справа для иврита
+            
+            text _("Рюкзак") size 40
+            
+            null height 20
+            
+            if backpack:
+                for i in backpack:
+                    text i size 30
+            else:
+                text _("Пусто") size 30
+            
+            null height 20
+            
+            textbutton _("Назад") action Hide("backpack_screen")
+
+# ================= START =================
+label start:
+
+    scene black
+    with dissolve
+
+    window show
+
+    menu:
+        "Русский":
+            $ renpy.change_language(None)
+        "English":
+            $ renpy.change_language("english")
+        "עברית":
+            $ renpy.change_language("hebrew")
+
+    window hide
+
+    jump game_start
+
+label game_start:
+
+    # ПОКАЗЫВАЕМ РЮКЗАК - ЭТО КЛЮЧЕВАЯ СТРОКА!
+    show screen backpack_button
+
+    scene bg_izya
+    with dissolve
+
+    window show
+
+    e "Жил-был клоун Изя, и жил он в большом лесу."
+
+    menu:
+        "Подойти к Изе":
+            jump meet_iza
+
+# ================= ИЗЯ =================
+label meet_iza:
+    scene bg_izya
+    with dissolve
+
+    if not izya_intro_done:
+        $ izya_intro_done = True
+        e "Привет! Меня зовут клоун Изя. Я очень весёлый, но очень рассеянный."
+        e "Сейчас я готовлюсь к празднику Ту би-Шват и купил семь видов растений."
+        e "Но куда я их положил, совершенно не помню!"
+        e "Помоги, пожалуйста, мне их найти."
+        e "Вот, возьми с собой мой рюкзак."
+        e "Удачи!"
+
+    menu:
+        "Порыться в кармане" if "Финик" not in backpack:
+            jump pocket
+        "Залезть в носок":
+            jump sock
+        "Отправиться в лес":
+            jump forest
+
+label pocket:
+
+    if "Финик" not in backpack:
+        $ add_item("Финик")
+
+        scene bg_finik1
+        with dissolve
+
+        e "Ты порылся в кармане и нашёл финик!"
+
+        if not final_done and has_all_7(backpack):
+            jump final_scene
+
+    jump meet_iza
+
+
+label sock:
+    e "Ты залез в носок. Ой, щекотно!"
+    jump meet_iza
+
+# ================= ЛЕС =================
+label forest:
+    scene bg_forest
+    with dissolve
+    e "Вот это лес. А кто это там вдалеке? Какая-то непонятная зверушка."
+    menu:
+        "Пойти вглубь леса":
+            jump deep_forest
+        "Подойти к зверушке":
+            jump animal_check
+
+label deep_forest:
+    scene bg_lost
+    with dissolve
+    e "Ну и зачем ты пошёл в тёмную чащу один? Вот и заблудился."
+    menu:
+        "Вернуться":
+            jump forest
+
+# ================= ЛОСИК =================
+label animal_check:
+    if "Финик" in backpack:
+        jump animal_with_finik
+    else:
+        jump animal_no_finik
+
+label animal_no_finik:
+
+    scene bg_run
+    with dissolve
+
+    e "Ты попытался подойти ближе."
+    e "Но зверушка испугалась и убежала."
+
+    menu:
+        "Вернуться к Изе":
+            jump meet_iza
+
+label losik_run:
+    scene bg_run
+    with dissolve
+    e "Ты не подружился с лосиком Йосиком, и он убежал."
+    menu:
+        "Вернуться":
+            jump forest
+
+label animal_with_finik:
+    scene bg_losik
+    with dissolve
+    menu:
+        "Показать финик":
+            jump show_finik
+
+label show_finik:
+    scene bg_finik
+    with dissolve
+
+    e "— Это финик, один из семи видов растений."
+    e "— Какой красивый! — сказал лосик Йосик."
+    e "— Хочешь помочь мне найти остальные плоды?"
+    e "— Хорошо. Если ты мне пообещаешь про них рассказывать, я помогу тебе их найти."
+
+    menu:
+        "Ехать вглубь леса":
+            jump ride_losik
+
+# ================= ПОЕЗДКА НА ЛОСИКЕ =================
+label ride_losik:
+    scene bg_sit
+    with dissolve
+    e "Ты садишься на лосика Йосика и мчишься на поиски потерянных плодов."
+    menu:
+        "Дальше":
+            jump ride
+
+label ride:
+    scene bg_bistro
+    with dissolve
+    e "Мчишься!"
+    menu:
+        "Дальше":
+            jump razvilka
+
+# ================= РАЗВИЛКА =================
+label razvilka:
+    if branch_taken:
+        scene bg_sit
+    else:
+        scene bg_razvilka
+    with dissolve
+
+    e "О, развилка! Приключения начинаются."
+
+    if not branch_taken:
+        menu:
+            "Налево":
+                jump polyana
+            "Направо":
+                jump ozero
+            "Осмотреться":
+                jump take_branch
+    else:
+        menu:
+            "Налево":
+                jump polyana
+            "Направо":
+                jump ozero
+
+label take_branch:
+    $ branch_taken = True
+    if "Ветка" not in backpack:
+        $ backpack.append("Ветка")
+    scene bg_vzyal
+    with dissolve
+    e "О, веточка! Мало ли что, может пригодиться в дороге."
+    menu:
+        "Дальше":
+            jump razvilka
+
+# ================= ОЗЕРО =================
+label ozero:
+    if not ozero_looked:
+        scene bg_ozero
+    else:
+        scene bg_ozero1
+    with dissolve
+
+    e "— Какое красивое озеро."
+    e "И правда, озеро было действительно необычайно чистым, а вода в нём с лёгкостью отражала белые облака."
+
+    menu:
+        "Посмотреть в озеро" if not ozero_looked:
+            jump ozero_look
+        "Скакать дальше":
+            jump sad
+        "Вернуться к развилке":
+            jump razvilka
+        "Окунуться в озере":
+            jump ozero_fail
+
+label ozero_look:
+    $ ozero_looked = True
+    scene bg_ozero1
+    with dissolve
+
+    e "— Ну я и лохматый, — сказал лосик Йосик."
+    e "— Надо будет постричь тебя при случае."
+
+    menu:
+        "Скакать дальше":
+            jump sad
+        "Вернуться к развилке":
+            jump razvilka
+
+label ozero_fail:
+    scene bg_vozere
+    with dissolve
+    e "Зря мы полезли в воду, промочили ноги, и больше никуда ехать не хочется."
+    menu:
+        "Начать сначала":
+            jump start
+
+# ================= САД =================
+label sad:
+    scene bg_sad
+    with dissolve
+    e "Тут мы точно можем найти что-то из семи видов растений."
+    menu:
+        "Прогуляться по саду":
+            jump sad_walk
+        "Вернуться к озеру":
+            jump ozero
+
+label sad_walk:
+    scene bg_dereviya
+    with dissolve
+    menu:
+        "К оливковому дереву":
+            jump sad_olivki
+        "К груше":
+            jump sad_grusha
+        "К винограду":
+            jump sad_vinograd
+        "Вернуться ко входу":
+            jump sad
+
+# ================= ОЛИВКИ / НОЖНИЦЫ =================
+label sad_olivki:
+    if not scissors_taken:
+        scene bg_olivki
+        with dissolve
+        e "Странно: дерево с оливками, а корзина с грушами."
+        menu:
+            "Взять ножницы":
+                jump take_scissors
+            "Вернуться в центр сада":
+                jump sad_walk
+    else:
+        scene bg_beznozniz
+        with dissolve
+        e "Тут мы уже были."
+        menu:
+            "Вернуться в центр сада":
+                jump sad_walk
+
+label take_scissors:
+    $ scissors_taken = True
+    if "Ножницы" not in backpack:
+        $ backpack.append("Ножницы")
+    scene bg_noznizi
+    with dissolve
+    e "Надо взять нужную вещь."
+    menu:
+        "Вернуться в центр сада":
+            jump sad_walk
+
+# ================= ГРУША / ОЛИВКИ =================
+label sad_grusha:
+    if not olives_taken:
+        scene bg_grusha
+        with dissolve
+        e "Ну конечно, я забыл груши на оливках, а оливки — на груше. Только как до неё дотянуться?"
+        if "Ветка" in backpack:
+            menu:
+                "Использовать ветку":
+                    jump take_olives
+                "Вернуться в центр сада":
+                    jump sad_walk
+        else:
+            menu:
+                "Вернуться в центр сада":
+                    jump sad_walk
+    else:
+        scene bg_bezkors
+        with dissolve
+        e "Тут мы уже были."
+        menu:
+            "Вернуться в центр сада":
+                jump sad_walk
+
+label take_olives:
+    $ olives_taken = True
+    if "Оливки" not in backpack:
+        $ add_item("Оливки")
+        $ show_plant_info("info_olives")
+        if not final_done and has_all_7(backpack):
+            jump final_scene
+    scene bg_snyalvetk
+    with dissolve
+    e "Ура, оливки у нас!"
+    menu:
+        "Вернуться в центр сада":
+            jump sad_walk
+
+# ================= ВИНОГРАД =================
+label sad_vinograd:
+    scene bg_vinograd
+    with dissolve
+    e "Перед нами виноградная лоза."
+
+    if "Ножницы" in backpack:
+        menu:
+            "Сорвать руками":
+                jump vinograd_fail
+            "Использовать ножницы":
+                jump vinograd_success
+            "Вернуться в центр сада":
+                jump sad_walk
+    else:
+        menu:
+            "Сорвать руками":
+                jump vinograd_fail
+            "Вернуться в центр сада":
+                jump sad_walk
+
+label vinograd_fail:
+    scene bg_vinruk
+    with dissolve
+    e "Зря мы решили сорвать виноград руками. Колючки больно поцарапали, и продолжать путь больше не хочется."
+    menu:
+        "Начать сначала":
+            jump start
+
+label vinograd_success:
+    scene bg_vinnoz
+    with dissolve
+    if "Виноград" not in backpack:
+        $ add_item("Виноград")
+        $ show_plant_info("info_grape")
+
+        if not final_done and has_all_7(backpack):
+            jump final_scene
+    e "Отлично! Виноград аккуратно срезан."
+    menu:
+        "Вернуться в центр сада":
+            jump sad_walk
+
+# ================= ПОЛЯНА =================
+label polyana:
+
+    if parrot_show_ready and not parrot_show_done:
+        jump polyana_parrot_show
+
+    if polyana_granat_taken:
+        scene bg_bezgranata
+        with dissolve
+        e "Спасибо за гранат жирафчик Дудик"
+        menu:
+            "Ехать дальше":
+                jump izya_home
+            "Вернуться к развилке":
+                jump razvilka
+
+    elif polyana_kist_broken:
+        scene bg_dudikplach
+        with dissolve
+        e "Ну и как я теперь дорисую?"
+        menu:
+            "Предложить дорисовать кончиком хвоста":
+                jump polyana_tail_fail
+            "Что-нибудь придумать" if ozero_looked and "Ветка" in backpack and "Ножницы" in backpack and not polyana_think_done:
+                jump polyana_think
+            "Ехать дальше":
+                jump izya_home
+            "Вернуться к развилке":
+                jump razvilka
+
+    elif polyana_met:
+        scene bg_polyana
+        with dissolve
+        menu:
+            "Попросить гранат":
+                jump polyana_break_kist
+            "Ехать дальше":
+                jump izya_home
+            "Вернуться к развилке":
+                jump razvilka
+
+    else:
+        scene bg_polyana
+        with dissolve
+        e "— Смотри, — сказал лосик Йосик, — это же мой друг живастик Дудик. Идём познакомлю, он очень умный и много знает."
+        menu:
+            "Познакомиться":
+                jump polyana_meet
+            "Ехать дальше":
+                jump izya_home
+            "Вернуться к развилке":
+                jump razvilka
+
+label polyana_meet:
+    $ polyana_met = True
+    scene bg_polyana
+    with dissolve
+    e "— Познакомься! Это — мой друг живастик Дудик."
+    e "— Привет, Дудик, что делаешь?"
+    e "— Вот, рисую гранат, — сказал живастик."
+    jump polyana
+
+label polyana_break_kist:
+    $ polyana_kist_broken = True
+    scene bg_dudikslom
+    with dissolve
+    e "— Дорисую, забирай на здоровье."
+    e "Ой, кисточка сломалась! Ну и как я теперь дорисую?"
+    jump polyana
+
+label polyana_tail_fail:
+    scene bg_dudikhvost
+    with dissolve
+    e "Теперь он точно не дорисует и граната нам не видать."
+    menu:
+        "Начать сначала":
+            jump start
+
+label polyana_think:
+    $ polyana_think_done = True
+
+    scene bg_duikstriz
+    with dissolve
+    e "Самое время тебя постричь Йосик."
+
+    scene bg_kistdel
+    with dissolve
+    e "А вот и веточка пригодилась."
+
+    if "Ветка" in backpack:
+        $ backpack.remove("Ветка")
+
+    scene bg_kistdal
+    with dissolve
+    e "Дорисовывай Дудик."
+
+    scene bg_doris
+    with dissolve
+    e "Ну вот я дорисовал, можете забирать гранат."
+
+    if "Гранат" not in backpack:
+        $ add_item("Гранат")
+        $ show_plant_info("info_pomegranate")
+
+        if not final_done and has_all_7(backpack):
+            jump final_scene
+
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reb Shmuel’s Toys</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --orange:#ff8a00;
+  --blue:#1e5eff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,sans-serif;
+  background:#f7f9ff;
+  color:#222;
+}
+nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 30px;
+  background:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.06);
+}
+nav img{height:42px}
+nav a{
+  margin:0 10px;
+  text-decoration:none;
+  color:#333;
+  font-weight:500;
+}
+header{
+  background:linear-gradient(135deg,var(--blue),#3f7cff);
+  color:#fff;
+  padding:90px 20px;
+  text-align:center;
+}
+header img{
+  max-width:300px;
+  width:80%;
+  margin-bottom:24px;
+}
+h1,h2,h3{
+  font-family:Poppins,sans-serif;
+}
+.buttons a{
+  display:inline-block;
+  margin:10px;
+  padding:14px 30px;
+  border-radius:30px;
+  font-weight:600;
+  text-decoration:none;
+}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-white{background:#fff;color:var(--blue)}
+section{
+  max-width:1100px;
+  margin:70px auto;
+  padding:0 20px;
+}
+.card{
+  background:#fff;
+  border-radius:20px;
+  padding:32px;
+  box-shadow:0 12px 35px rgba(0,0,0,.1);
+}
+footer{
+  background:#0f1f55;
+  color:#fff;
+  padding:30px 20px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <img src="logo.png" alt="Reb Shmuel’s Toys">
+  <div>
+    <a href="#">Home</a>
+    <a href="#">Products</a>
+    <a href="#">Founder</a>
+    <a href="#">YouTube</a>
+    <a href="#">Contact</a>
+  </div>
+</nav>
+
+<header>
+  <img src="logo.png" alt="Reb Shmuel’s Toys">
+  <h1>Reb Shmuel’s Toys</h1>
+  <p>Educational toys, stories and play</p>
+  <div class="buttons">
+    <a class="btn-orange" href="https://rebshmuel.itch.io/kloun-izya-7" target="_blank">
+      Play Izya
+    </a>
+    <a class="btn-white" href="https://youtube.com/@reb_shmuel" target="_blank">
+      YouTube
+    </a>
+  </div>
+</header>
+
+<section>
+  <div class="card">
+    <h2>About the Brand</h2>
+    <p>
+      Reb Shmuel’s Toys creates educational toys that help children learn
+      through play, storytelling and imagination.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Featured Product</h2>
+    <h3>Clown Izya and the Seven Species</h3>
+    <p>
+      Educational story game for children.<br>
+      Story • Choice • Adventure
+    </p>
+    <a class="btn-orange" href="https://rebshmuel.itch.io/kloun-izya-7" target="_blank">
+      Play now
+    </a>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Founder</h2>
+    <p>
+      <strong>Reb Shmuel Yerish</strong><br>
+      Educator with 20+ years of experience,<br>
+      father of 15 children.
+    </p>
+  </div>
+</section>
+
+<footer>
+  WhatsApp: +972 53-496-2797<br>
+  Email: rebshmueltoys@gmail.com
+</footer>
+
+</body>
+</html>
